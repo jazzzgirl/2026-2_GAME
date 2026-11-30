@@ -1489,3 +1489,123 @@ th .link {
   font-weight: 500;
   color: var(--muted);
 }
+
+/* ---------- 학생 홈: 상호평가·자기평가 선택 ---------- */
+.rstate {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 10px;
+  border-radius: 99px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.rstate.ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.role.is-off {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.role.is-off:hover {
+  border-color: var(--line);
+}
+
+/* ---------- 메인: 성적 반영 안내 ---------- */
+.gguide {
+  margin-top: 40px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  padding: 24px 22px;
+}
+.gguide h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1.6rem;
+  margin-bottom: 8px;
+}
+.gguide > p {
+  margin: 0 0 18px;
+}
+.gbar {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 18px;
+}
+.gseg {
+  min-width: 0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.gseg b {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.gseg span {
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.g-att {
+  background: var(--track);
+  color: var(--muted);
+}
+.g-p1 {
+  background: var(--lv-high);
+  color: var(--lv-high-ink);
+}
+.g-p2 {
+  background: var(--lv-mid);
+  color: var(--lv-mid-ink);
+}
+.g-p3 {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.gtable td:first-child {
+  font-weight: 600;
+}
+.gtable td,
+.gtable th {
+  white-space: normal;
+  word-break: keep-all;
+}
+@media (max-width: 520px) {
+  .gtable td,
+  .gtable th {
+    padding: 8px 8px;
+    font-size: 0.86rem;
+  }
+}
+.gtable tr.gsum td {
+  font-weight: 700;
+  background: var(--bg);
+}
+.gnotes {
+  margin: 14px 0 0;
+  padding-left: 20px;
+  font-size: 0.92rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+@media (max-width: 520px) {
+  .gseg {
+    padding: 8px 6px;
+  }
+  .gseg b {
+    font-size: 1.15rem;
+  }
+  .gseg span {
+    font-size: 0.7rem;
+  }
+}

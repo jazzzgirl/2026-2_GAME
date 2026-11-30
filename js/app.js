@@ -158,7 +158,7 @@ const PROJECTS = [
       // 스토어 배포 가산점: 신청 증빙 확인 + 등록 확인이 모두 되어야 부여
       bonus: { points: 5, label: '스토어 배포 가산점', appliedBy: '12월 2일 발표 전', listedBy: '12월 28일 이전' },
       profMax: 100, peerMax: 25, selfMax: 25,
-      weights: { prof: 0.7, peer: 0.2, self: 0.1 },
+      weights: { prof: 0.6, peer: 0.3, self: 0.1 },   // 프로젝트 III: 교수 60%, 상호 30%, 자기 10%
       scale: 30
   }}
 ];
@@ -182,6 +182,7 @@ const safeUrl = u => /^https?:\/\/\S+$/i.test(u || '');
 const r2 = x => Math.round(x * 100) / 100;
 const fmt = x => x == null ? '<span class="dash">-</span>' : r2(x).toString();
 const r1 = x => Math.round(r2(x) * 10) / 10;
+const pct = w => Math.round(w * 100);
 const rnd = x => Math.round(r1(x));   // 괄호 안 원점수와 어긋나지 않도록 소수 첫째 자리 값에서 반올림
 // 환산 점수 표시: 반올림한 정수(소수 첫째 자리 원점수), 예) 23(22.7)
 const fmtC = x => x == null ? '<span class="dash">-</span>' : `${rnd(x)}<span class="raw">(${r1(x)})</span>`;
@@ -242,8 +243,39 @@ function vHome(){
     </ol>
     <div class="fbentry"><div><strong>내 피드백 확인</strong><span>동료들이 남긴 상호평가 피드백을 작성자 이름 없이 모아 봅니다.</span></div>
       <button type="button" class="btn primary" data-act="fb-start">피드백 보기</button></div>
+    ${vGradeGuide()}
     ${apiReady() ? '' : '<p class="setup-note">서버 주소가 아직 설정되지 않았습니다. index.html 상단의 API_URL에 Apps Script 웹 앱 주소를 넣어 주세요.</p>'}
   </main>`;
+}
+
+/* ---------- 메인: 성적 반영 안내 ---------- */
+// 수업 계획서 평가 항목: 출석 20, 중간고사 30, 작품 10, 발표 10, 기말고사 30
+function vGradeGuide(){
+  const P = id => PROJECTS.find(p => p.id === id);
+  const w = r => `교수 ${pct(r.weights.prof)}% · 상호 ${pct(r.weights.peer)}% · 자기 ${pct(r.weights.self)}%`;
+  const p1 = P('p1').rubric, p2 = P('p2').rubric, p3 = P('p3').rubric;
+  const seg = (cls, label, pts) => `<div class="gseg ${cls}" style="flex:${pts}"><b>${pts}</b><span>${label}</span></div>`;
+  return `<section class="gguide" aria-labelledby="gguide-title">
+    <h2 id="gguide-title">성적 반영 안내</h2>
+    <p class="muted">수업 계획서의 평가 항목은 <b>출석 20, 중간고사 30, 작품 10, 발표 10, 기말고사 30</b>입니다. 이번 학기에는 이 기준을 세 프로젝트에 아래와 같이 반영합니다.</p>
+    <div class="gbar" role="img" aria-label="100점 구성: 출석 20점, 프로젝트 I 25점, 프로젝트 II 25점, 프로젝트 III 30점">
+      ${seg('g-att', '출석', 20)}${seg('g-p1', '프로젝트 I', p1.scale)}${seg('g-p2', '프로젝트 II', p2.scale)}${seg('g-p3', '프로젝트 III', p3.scale)}
+    </div>
+    <div class="tablewrap"><table class="gtable">
+      <thead><tr><th>수업 계획서 평가 항목</th><th>배점</th><th style="text-align:left">반영 방법</th></tr></thead>
+      <tbody>
+        <tr><td>출석</td><td>20</td><td class="left">출석 기록으로 반영</td></tr>
+        <tr><td>중간고사 + 작품 + 발표</td><td>30 + 10 + 10 = 50</td><td class="left"><b>프로젝트 I ${p1.scale}점 + 프로젝트 II ${p2.scale}점</b></td></tr>
+        <tr><td>기말고사</td><td>30</td><td class="left"><b>프로젝트 III ${p3.scale}점</b>${p3.bonus ? ` (스토어 배포 시 가산점 +${p3.bonus.points}점)` : ''}</td></tr>
+        <tr class="gsum"><td>합계</td><td>100</td><td class="left"></td></tr>
+      </tbody>
+    </table></div>
+    <ul class="gnotes">
+      <li>각 프로젝트는 교수 평가, 상호평가, 자기평가를 합한 100점 만점 점수를 프로젝트 배점(${p1.scale}점, ${p2.scale}점, ${p3.scale}점)으로 환산합니다.</li>
+      <li>반영 비율: 프로젝트 I·II는 ${w(p1)}, 프로젝트 III는 ${w(p3)}입니다.</li>
+      ${p3.bonus ? `<li>스토어 가산점은 ${esc(p3.bonus.appliedBy)}까지 등록 신청 증빙을 제출하고 ${esc(p3.bonus.listedBy)} 스토어 등록이 확인되면 받을 수 있습니다.</li>` : ''}
+    </ul>
+  </section>`;
 }
 
 function topbar(title, back, right){
@@ -265,9 +297,32 @@ function vHub(){
       <button type="button" class="role" data-act="role" data-role="peer"><strong>상호평가</strong><span>다른 학생의 게임을 플레이하고 5개 문항으로 평가합니다.</span></button>
       <button type="button" class="role" data-act="role" data-role="self"><strong>자기평가</strong><span>내 프로젝트를 점수와 성찰 글로 돌아봅니다.</span></button>
     </div>
-    <p class="weights">최종 점수는 교수 평가 ${w.prof*100}%, 상호평가 ${w.peer*100}%, 자기평가 ${w.self*100}%로 반영됩니다.</p>
+    <p class="weights">최종 점수는 교수 평가 ${pct(w.prof)}%, 상호평가 ${pct(w.peer)}%, 자기평가 ${pct(w.self)}%로 반영됩니다.</p>
   </section>`;
 }
+
+/* ---------- 화면: 학생 홈 (이름·학번 확인 후) ---------- */
+function vStudent(){
+  const P = proj(), R = P.rubric, w = R.weights, st = S.status || { peerDone: [], selfDone: false, excluded: '' };
+  const others = S.students.filter(s => s.name !== S.me && !s.out);
+  const done = others.filter(s => st.peerDone.includes(s.name)).length;
+  const ex = st.excluded, peerOff = ex === '결석', selfOff = !!ex;
+  return topbar(P.title, 'home', '<button type="button" class="btn sm" data-act="student-logout">로그아웃</button>') + `<section class="page">
+    <div class="hubhead"><span class="rn" aria-hidden="true">${P.roman}</span>
+      <div><h1>${esc(S.me)} 님</h1><p>${esc(P.title)} 평가를 진행하세요</p></div></div>
+    ${ex ? `<p class="note">이번 프로젝트 평가에서 제외되었습니다(${esc(ex)}). ${peerOff ? '상호평가와 자기평가를 할 수 없습니다.' : '자기평가는 할 수 없지만 상호평가는 할 수 있습니다.'}</p>` : ''}
+    <div class="roles">
+      <button type="button" class="role ${peerOff ? 'is-off' : ''}" data-act="go-peer" ${peerOff ? 'disabled' : ''}>
+        <strong>상호평가</strong>
+        <span>다른 학생의 게임을 플레이하고 평가합니다. <b class="rstate ${done === others.length && others.length ? 'ok' : ''}">${others.length}명 중 ${done}명 완료</b></span></button>
+      <button type="button" class="role ${selfOff ? 'is-off' : ''}" data-act="go-self" ${selfOff ? 'disabled' : ''}>
+        <strong>자기평가</strong>
+        <span>내 프로젝트를 점수와 성찰 글로 돌아봅니다. <b class="rstate ${st.selfDone ? 'ok' : ''}">${st.selfDone ? '제출 완료' : '미제출'}</b></span></button>
+    </div>
+    <p class="weights">최종 점수는 교수 평가 ${pct(w.prof)}%, 상호평가 ${pct(w.peer)}%, 자기평가 ${pct(w.self)}%로 반영됩니다.</p>
+  </section>`;
+}
+function newSelfForm(){ const R = proj().rubric; S.form = { scores: R.selfScale.map(() => 0), texts: R.selfText.map(() => '') }; }
 
 /* ---------- 화면: 프로젝트 입장 ---------- */
 function vGate(){
@@ -339,9 +394,9 @@ async function loadStatus(){
 
 /* ---------- 화면: 이름 선택 ---------- */
 function vWho(){
-  return topbar(S.mode === 'peer' ? '상호평가' : '자기평가', 'hub') + `<section class="page">
+  return topbar('본인 확인', 'home') + `<section class="page">
     <h2>본인 이름을 선택하세요</h2>
-    <p class="muted">이름을 누른 뒤 본인 학번을 입력하면 평가를 시작할 수 있습니다.</p>
+    <p class="muted">이름을 누른 뒤 본인 학번을 입력하면 상호평가와 자기평가를 할 수 있습니다.</p>
     <div class="names">${S.students.map(s => `<button type="button" class="name" data-act="me" data-name="${esc(s.name)}">${esc(s.name)}</button>`).join('')}</div>
   </section>`;
 }
@@ -354,7 +409,7 @@ function playLink(url, label){
 
 /* ---------- 화면: 학번 확인 ---------- */
 function vAuth(){
-  return topbar(S.mode === 'peer' ? '상호평가' : '자기평가', 'who') + `<section class="page">
+  return topbar('본인 확인', 'who') + `<section class="page">
     <div class="login"><h2>${esc(S.pick)}</h2><p class="muted">본인 확인을 위해 학번을 입력하세요.</p>
       <label for="sid">학번</label><input id="sid" type="password" inputmode="numeric" autocomplete="new-password" maxlength="20" value="">
       <button type="button" class="btn primary" data-act="student-login">확인</button>
@@ -367,7 +422,7 @@ function vPeerList(){
   const others = S.students.filter(s => s.name !== S.me && !s.out);
   const done = new Set(S.status.peerDone);
   const n = others.filter(s => done.has(s.name)).length;
-  return topbar('상호평가', 'hub') + `<section class="page">
+  return topbar('상호평가', 'student') + `<section class="page">
     <div class="who">평가자 <strong>${esc(S.me)}</strong> <button type="button" class="link" data-act="change-me">로그아웃</button></div>
     <div class="progress"><div class="track"><span style="width:${others.length ? n / others.length * 100 : 0}%"></span></div>
       <p>${others.length}명 중 <b>${n}명</b> 평가 완료</p></div>
@@ -405,7 +460,7 @@ function vPeerForm(){
 /* ---------- 화면: 자기평가 폼 ---------- */
 function vSelfForm(){
   const R = proj().rubric;
-  return topbar('자기평가', 'hub') + `<section class="page">
+  return topbar('자기평가', 'student') + `<section class="page">
     <div class="who">개발자 <strong>${esc(S.me)}</strong> <button type="button" class="link" data-act="change-me">로그아웃</button></div>
     ${S.status.selfDone ? '<p class="note">이미 자기평가를 제출했습니다. 다시 제출하면 이전 내용이 새 내용으로 바뀝니다.</p>' : ''}
     <h3 class="sub" style="margin-top:26px">A. 척도 평가</h3>
@@ -528,7 +583,7 @@ function vResult(){
   const peerExpected = evaluators.reduce((a, r) => a + inc.filter(t => t.name !== r.name).length, 0);
   const peerGot = D.peer.filter(p => incSet.has(p.target) && EX[p.evaluator] !== '결석').length;
   const sorted = S.sort === 'final' ? rows.slice().sort((a, b) => (b.total ?? -1) - (a.total ?? -1)) : rows;
-  const SC = proj().rubric.scale;
+  const SC = proj().rubric.scale, WT = proj().rubric.weights;
   const exN = rows.length - n;
   return `<div class="stats">
       <div class="stat"><b>${D.prof.filter(p => incSet.has(p.name)).length} / ${n}</b><span>교수 평가 입력</span></div>
@@ -539,7 +594,7 @@ function vResult(){
     <div class="tools"><p class="muted" style="margin:0">학생 이름을 누르면 문항별 점수와 서술형 응답을 볼 수 있습니다.</p>
       <select data-act-change="sort" aria-label="정렬"><option value="name" ${S.sort === 'name' ? 'selected' : ''}>명단순</option><option value="final" ${S.sort === 'final' ? 'selected' : ''}>점수순</option></select></div>
     <div class="tablewrap"><table>
-      <thead><tr><th>이름</th><th>교수 평가<br>(100)</th><th>상호평가 평균<br>(25)</th><th>평가 인원</th><th>자기평가<br>(25)</th><th>교수 반영<br>(70)</th><th>상호 반영<br>(20)</th><th>자기 반영<br>(10)</th><th>최종<br>(100)</th><th>환산<br>(${SC})</th>${RB ? `<th>가산점<br>(${RB.points})</th><th>반영 점수<br>(${SC}+${RB.points})</th>` : ''}<th>누락</th></tr></thead>
+      <thead><tr><th>이름</th><th>교수 평가<br>(100)</th><th>상호평가 평균<br>(25)</th><th>평가 인원</th><th>자기평가<br>(25)</th><th>교수 반영<br>(${pct(WT.prof)})</th><th>상호 반영<br>(${pct(WT.peer)})</th><th>자기 반영<br>(${pct(WT.self)})</th><th>최종<br>(100)</th><th>환산<br>(${SC})</th>${RB ? `<th>가산점<br>(${RB.points})</th><th>반영 점수<br>(${SC}+${RB.points})</th>` : ''}<th>누락</th></tr></thead>
       <tbody>${sorted.map(r => r.ex ? `<tr class="click excluded" data-act="detail" data-name="${esc(r.name)}">
         <td><strong>${esc(r.name)}</strong></td><td colspan="${RB ? 11 : 9}" class="left"><span class="dash">평가 제외</span></td>
         <td><span class="chip ex">${esc(r.ex)}</span></td></tr>`
@@ -559,7 +614,7 @@ function vDetail(){
     <header><h2>${esc(r.name)}</h2><button type="button" class="btn sm" data-act="close-detail">닫기</button></header>
     ${r.ex ? `<p class="note" style="margin:0 0 14px">이번 프로젝트 평가에서 제외된 학생입니다 (${esc(r.ex)}). 최종 점수를 계산하지 않습니다.</p>` : ''}
     <section><h4>최종 ${fmt(r.final)}점 / 100 · 환산 ${txtC(r.conv)}점 / ${R.scale}${R.bonus && r.bonus ? ` · 가산점 +${r.bonus} → 반영 ${txtC(r.total)}점` : ''}</h4><div class="kv">
-      <span>교수 평가 × 70%</span><span>${fmt(r.cP)}</span><span>상호평가 × 20%</span><span>${fmt(r.cQ)}</span><span>자기평가 × 10%</span><span>${fmt(r.cS)}</span>
+      <span>교수 평가 × ${pct(R.weights.prof)}%</span><span>${fmt(r.cP)}</span><span>상호평가 × ${pct(R.weights.peer)}%</span><span>${fmt(r.cQ)}</span><span>자기평가 × ${pct(R.weights.self)}%</span><span>${fmt(r.cS)}</span>
       ${R.bonus ? `<span>${esc(R.bonus.label)}${r.b.store ? ` (${esc(r.b.store)})` : ''}</span><span>${r.bonus ? '+' + r.bonus : r.b.applied ? '등록 확인 대기' : '-'}</span>` : ''}</div>
       <p style="margin:10px 0 0">${playLink(r.url, '게임 열기')}</p></section>
     <section><h4>교수 평가 ${r.pr ? `(${fmt(r.profT)} / 100)` : ''}</h4>${r.pr ? `<div class="kv">${R.prof.map((p, i) => `<span>${esc(p.label)}</span><span>${fmt(r.pr.scores[i])} / ${p.max}</span>`).join('')}</div>${r.pr.comment ? `<p class="cmt">${esc(r.pr.comment)}</p>` : ''}` : '<p class="muted">아직 입력하지 않았습니다.</p>'}</section>
@@ -800,7 +855,7 @@ function downloadXlsx(){
   const SC = R.scale;
   const bHead = RB ? ['스토어', '신청 증빙 확인', '등록 확인', `가산점(${RB.points})`, `반영 점수(${SC}+${RB.points})`, '반영 원점수'] : [];
   const bCols = r => RB ? [r.b.store || '', r.b.applied ? 'O' : '', r.b.listed ? 'O' : '', r.bonus || 0, r.ex ? '' : rnd(r.total), r.ex ? '' : r1(r.total)] : [];
-  add([['학번','이름','평가 제외','교수 평가(100)','상호평가 평균(25)','상호평가 인원','자기평가(25)','교수 반영(70%)','상호 반영(20%)','자기 반영(10%)','최종 점수(100)',`환산 점수(${SC})`,'환산 원점수'].concat(bHead, ['누락','배포 주소'])]
+  add([['학번','이름','평가 제외','교수 평가(100)','상호평가 평균(25)','상호평가 인원','자기평가(25)',`교수 반영(${pct(R.weights.prof)}%)`,`상호 반영(${pct(R.weights.peer)}%)`,`자기 반영(${pct(R.weights.self)}%)`,'최종 점수(100)',`환산 점수(${SC})`,'환산 원점수'].concat(bHead, ['누락','배포 주소'])]
     .concat(rows.map(r => r.ex
       ? [r.sid, r.name, r.ex, '', '', '', '', '', '', '', '', '', ''].concat(bCols(r), ['', r.url])
       : [r.sid, r.name, '', nz(r.profT), nz(r.peerAvg), r.peerN, nz(r.selfT), r2(r.cP), r2(r.cQ), r2(r.cS), r2(r.final), rnd(r.conv), r1(r.conv)].concat(bCols(r), [r.missing.join(', '), r.url]))),
@@ -847,7 +902,7 @@ async function afterMe(){
 function render(){
   const v = {
     home: vHome, hub: vHub, who: vWho, peerList: vPeerList, peerForm: vPeerForm,
-    selfForm: vSelfForm, login: vLogin, admin: vAdmin, auth: vAuth, gate: vGate, fbWho: vFbWho, fbAuth: vFbAuth, feedback: vFeedback
+    selfForm: vSelfForm, login: vLogin, admin: vAdmin, auth: vAuth, gate: vGate, student: vStudent, fbWho: vFbWho, fbAuth: vFbAuth, feedback: vFeedback
   }[S.view] || vHome;
   $app.innerHTML = v();
   if (S.view === 'login'){ const pw = document.getElementById('pw'); pw && pw.focus(); }
@@ -863,7 +918,10 @@ async function doEnter(){
   const ok = await withBusy(() => api('enter'));
   if (!ok){ S.gate = null; const el = document.getElementById('gate'); if (el){ el.value = ''; el.focus(); } return; }
   store.set('xr_gate_' + S.project, g);
-  go('hub');
+  const ok2 = await withBusy(loadRoster);
+  if (!ok2) return;
+  setStudent(null, null); S.status = null;
+  go('who');
 }
 
 async function doStudentLogin(){
@@ -872,13 +930,8 @@ async function doStudentLogin(){
   let status = null;
   const ok = await withBusy(async () => { const d = await api('studentLogin', { name: S.pick, sid }); status = d.status; });
   if (!ok){ const el = document.getElementById('sid'); if (el){ el.value = ''; el.focus(); } return; }
-  if (status.excluded === '결석' || (S.mode === 'self' && status.excluded)){
-    toast(S.mode === 'self' ? '이번 프로젝트 평가에서 제외되어 자기평가를 할 수 없습니다.' : '결석으로 이번 프로젝트 평가에서 제외되어 상호평가를 할 수 없습니다.', 'err');
-    return go('hub');
-  }
   setStudent(S.pick, sid); S.status = status;
-  if (S.mode === 'peer') go('peerList');
-  else { const R = proj().rubric; S.form = { scores: R.selfScale.map(() => 0), texts: R.selfText.map(() => '') }; go('selfForm'); }
+  go('student');
 }
 
 async function doLogin(){
@@ -900,7 +953,7 @@ const actions = {
     if (saved){
       S.gate = saved;
       const ok = await withBusy(() => api('enter'));
-      if (ok) return go('hub');
+      if (ok){ const ok2 = await withBusy(loadRoster); if (ok2){ setStudent(null, null); return go('who'); } }
       S.gate = null; store.set('xr_gate_' + p.id, null);
     }
     go('gate');
@@ -923,6 +976,7 @@ const actions = {
   },
   back(el){
     if (S.view === 'admin') return actions.logout();
+    if (S.view === 'student' || S.view === 'who'){ setStudent(null, null); S.status = null; S.gate = null; }
     go(el.dataset.to, { detail: null });
   },
   async role(el){
@@ -934,6 +988,15 @@ const actions = {
     enterStudent(r);
   },
   me(el){ go('auth', { pick: el.dataset.name }); },
+  'go-peer'(){
+    if (S.status && S.status.excluded === '결석') return toast('결석으로 이번 프로젝트 평가에서 제외되어 상호평가를 할 수 없습니다.', 'err');
+    S.mode = 'peer'; go('peerList');
+  },
+  'go-self'(){
+    if (S.status && S.status.excluded) return toast('이번 프로젝트 평가에서 제외되어 자기평가를 할 수 없습니다.', 'err');
+    S.mode = 'self'; newSelfForm(); go('selfForm');
+  },
+  'student-logout'(){ setStudent(null, null); S.status = null; go('who'); },
   'change-me'(){ setStudent(null, null); S.status = null; go('who'); },
   'student-login'(){ doStudentLogin(); },
   eval(el){
@@ -969,7 +1032,7 @@ const actions = {
     if (!ok) return;
     S.status.selfDone = true;
     toast('자기평가를 제출했습니다.');
-    go('hub');
+    go('student');
   },
   login(){ doLogin(); },
   logout(){ S.pw = null; S.admin = null; S.sum = null; S.project = null; go('home'); },
