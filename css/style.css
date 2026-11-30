@@ -1356,3 +1356,136 @@ tr.excluded td:first-child {
   background: var(--lv-low);
   color: var(--lv-low-ink);
 }
+
+/* ---------- 자기평가: 문항 안내 ---------- */
+.tahint {
+  display: block;
+  margin: -2px 0 8px;
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* ---------- 교수: 스토어 가산점 ---------- */
+.bnhead,
+.bnrow {
+  display: grid;
+  grid-template-columns: minmax(120px, 1.2fr) minmax(160px, 1.3fr) 1fr 1fr 90px;
+  gap: 10px;
+  align-items: center;
+}
+.bnhead {
+  padding: 8px 0;
+  border-bottom: 1.5px solid var(--line);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.bnrow {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.bnrow.is-on strong {
+  color: var(--lv-high-ink);
+}
+.bnrow select {
+  padding: 7px 10px;
+}
+.bncheck {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.92rem;
+}
+.bncheck input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+.bncheck span {
+  display: none;
+}
+@media (max-width: 720px) {
+  .bnhead {
+    display: none;
+  }
+  .bnrow {
+    grid-template-columns: 1fr 1fr;
+  }
+  .bncheck span {
+    display: inline;
+  }
+}
+
+/* ---------- 메인 상단 헤더 ---------- */
+.homebar {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 16px 24px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hb-brand {
+  font-weight: 700;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.homebar + .home {
+  padding-top: 32px;
+}
+
+/* ---------- 교수: 프로젝트 선택 ---------- */
+.projsel {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.psbtn {
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-weight: 600;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.psbtn b {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1.15rem;
+  color: var(--accent);
+}
+.psbtn small {
+  color: var(--muted);
+  font-weight: 500;
+}
+.psbtn:hover {
+  border-color: var(--accent);
+}
+.psbtn.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.psbtn.on b,
+.psbtn.on small {
+  color: var(--on-accent);
+}
+th .link {
+  font-size: inherit;
+  color: var(--accent);
+}
+
+/* ---------- 환산 점수의 원점수 표시, 예) 23(22.7) ---------- */
+.raw {
+  margin-left: 2px;
+  font-size: 0.8em;
+  font-weight: 500;
+  color: var(--muted);
+}

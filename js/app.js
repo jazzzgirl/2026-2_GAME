@@ -37,7 +37,8 @@ const PROJECTS = [
         '다음 프로젝트(프로젝트 II)에서 다르게 시도해보고 싶은 것은?'
       ],
       profMax: 100, peerMax: 25, selfMax: 25,
-      weights: { prof: 0.7, peer: 0.2, self: 0.1 }
+      weights: { prof: 0.7, peer: 0.2, self: 0.1 },
+      scale: 25   // 학기 성적 반영 점수(환산 만점)
   }},
   { id: 'p2', roman: 'II', title: '게임 프로젝트 II', open: true, rubric: {
       // levels: [최솟값, 최댓값, 기준] — 상/중/하 구간. 슬라이더 색상과 안내 문구에 쓰입니다.
@@ -90,9 +91,76 @@ const PROJECTS = [
         '다음 프로젝트(프로젝트 III)에서 다르게 시도해 보고 싶은 것은?'
       ],
       profMax: 100, peerMax: 25, selfMax: 25,
-      weights: { prof: 0.7, peer: 0.2, self: 0.1 }
+      weights: { prof: 0.7, peer: 0.2, self: 0.1 },
+      scale: 25
   }},
-  { id: 'p3', roman: 'III', title: '프로젝트 III', open: false }
+  { id: 'p3', roman: 'III', title: '게임 프로젝트 III', open: true, rubric: {
+      prof: [
+        { label: '게임의 재미', max: 25, levels: {
+            high: [20, 25, '핵심 재미가 분명하고, 진행할수록 변화가 있어 계속 플레이하고 싶음'],
+            mid:  [12, 19, '재미 요소는 있으나 단조롭거나 밸런스가 어색함'],
+            low:  [0, 11, '재미 요소가 약하거나 게임으로 성립하지 않음'] } },
+        { label: '완성도 및 레벨 구성', max: 25, levels: {
+            high: [20, 25, '타이틀부터 다시하기까지 끊김 없고 치명적 버그가 없음. 레벨(단계)이 있고 난이도가 적절히 올라감'],
+            mid:  [12, 19, '흐름 일부가 빠졌거나 사소한 버그가 있음. 레벨은 있으나 난이도 변화가 약함'],
+            low:  [0, 11, '진행 불가 버그가 있거나, 레벨 구분 없이 같은 내용이 반복됨'] } },
+        { label: '스토리 구성 및 전달', max: 15, levels: {
+            high: [12, 15, '스토리가 게임 안에서 전달되고, 스토리의 목표가 플레이 행동과 자연스럽게 이어짐'],
+            mid:  [7, 11, '스토리는 있으나 게임 안에서 약하게 전달되거나 플레이와 따로 놂'],
+            low:  [0, 6, '스토리가 기획서에만 있고 게임에서는 드러나지 않음'] } },
+        { label: '이미지·사운드', max: 15, levels: {
+            high: [12, 15, '이미지·배경음악·효과음이 모두 갖춰져 분위기와 스토리를 살림'],
+            mid:  [7, 11, '일부가 부족하거나 서로 어울리지 않음'],
+            low:  [0, 6, '기본 도형이 남아 있거나 사운드가 빠짐'] } },
+        { label: '기획서 일치 및 피드백 반영', max: 10, levels: {
+            high: [8, 10, '기획서대로 구현되었고, 바뀐 부분과 브리핑 피드백 반영 내용을 설명함'],
+            mid:  [4, 7, '기획서와 부분적으로만 일치함'],
+            low:  [0, 3, '기획서와 결과물이 크게 다름'] } },
+        { label: '발표 및 생성형 AI 활용 과정', max: 10, levels: {
+            high: [8, 10, 'AI 제안을 검증·수정한 과정이 구체적이고, 발표가 명확함'],
+            mid:  [4, 7, 'AI 활용 설명이 형식적이거나 발표 구성이 산만함'],
+            low:  [0, 3, 'AI 활용 과정 설명이 없음'] } }
+      ],
+      peer: [
+        '직접 플레이해 보니 재미있었고, 한 판 더 하고 싶었다',
+        '게임 안에서 스토리가 잘 전달되었고, 주인공의 목표와 상황이 플레이에 몰입하게 만들었다',
+        '타이틀부터 엔딩(또는 게임오버), 다시하기까지 끊김 없이 플레이되었고 치명적인 버그가 없었다',
+        '이미지와 사운드가 게임의 분위기와 스토리에 잘 어울렸다',
+        '기획 의도와 생성형 AI 활용 과정이 발표에서 이해하기 쉽게 설명되었다'
+      ],
+      peerText: ['가장 인상 깊었던 부분', '개선하면 더 좋을 것 같은 점'],
+      peerTextRequired: true,
+      selfScale: [
+        '내가 기획한 핵심 재미를 실제 게임에서 구현했다',
+        '기획한 스토리가 게임 안에서 전달되도록 구현했다',
+        '타이틀부터 다시하기까지 끊김 없이 완성했고, 치명적인 버그를 해결했다',
+        '레벨(단계)을 구성하고 난이도를 적절히 조절했다',
+        '생성형 AI의 결과를 그대로 쓰지 않고 검증·수정하며 활용했다'
+      ],
+      selfText: [
+        '이번 프로젝트(프로젝트 III)에서 가장 잘했다고 생각하는 부분은?',
+        '이번 프로젝트에서 가장 아쉬웠던 점과 그 이유는?',
+        '이번 학기 3개의 프로젝트를 하면서 느낀 점, 부족했던 점, 발전한 점을 작성하세요.',
+        '2027년의 계획을 작성하세요.'
+      ],
+      // 자기평가 서술형을 두 묶음으로 나눠 보여 줍니다. min: 최소 글자 수
+      selfSections: [
+        { title: 'B. 프로젝트 III 성찰', items: [0, 1] },
+        { title: 'C. 한 학기 돌아보기', items: [2, 3], note: '이번 학기를 마무리하는 마지막 질문입니다.' }
+      ],
+      selfTextHint: [
+        '', '',
+        '프로젝트 I · II · III을 차례로 떠올리며 ① 느낀 점 ② 부족했던 점 ③ 발전한 점을 모두 써 주세요.',
+        '배우고 싶은 기술, 만들고 싶은 게임이나 작품, 취업·진학 준비 등 구체적으로 써 주세요.'
+      ],
+      selfTextMin: [10, 10, 50, 30],
+      selfTextRows: [4, 4, 8, 6],
+      // 스토어 배포 가산점: 신청 증빙 확인 + 등록 확인이 모두 되어야 부여
+      bonus: { points: 5, label: '스토어 배포 가산점', appliedBy: '12월 2일 발표 전', listedBy: '12월 28일 이전' },
+      profMax: 100, peerMax: 25, selfMax: 25,
+      weights: { prof: 0.7, peer: 0.2, self: 0.1 },
+      scale: 30
+  }}
 ];
 
 /* ---------- 상태 ---------- */
@@ -113,6 +181,11 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&am
 const safeUrl = u => /^https?:\/\/\S+$/i.test(u || '');
 const r2 = x => Math.round(x * 100) / 100;
 const fmt = x => x == null ? '<span class="dash">-</span>' : r2(x).toString();
+const r1 = x => Math.round(r2(x) * 10) / 10;
+const rnd = x => Math.round(r1(x));   // 괄호 안 원점수와 어긋나지 않도록 소수 첫째 자리 값에서 반올림
+// 환산 점수 표시: 반올림한 정수(소수 첫째 자리 원점수), 예) 23(22.7)
+const fmtC = x => x == null ? '<span class="dash">-</span>' : `${rnd(x)}<span class="raw">(${r1(x)})</span>`;
+const txtC = x => x == null ? '' : `${rnd(x)}(${r1(x)})`;
 let toastTimer;
 function toast(msg, type){
   const t = document.getElementById('toast');
@@ -148,7 +221,11 @@ function go(view, extra){ Object.assign(S, extra || {}); S.view = view; render()
 
 /* ---------- 화면: 홈 ---------- */
 function vHome(){
-  return `<main class="home">
+  return `<header class="homebar">
+    <span class="hb-brand">${esc(COURSE.title)}</span>
+    <button type="button" class="btn sm" data-act="prof-login">교수 로그인</button>
+  </header>
+  <main class="home">
     <p class="org">${esc(COURSE.org)}</p>
     <h1 class="course">몰입형<br>XR 프로젝트</h1>
     <p class="term">${esc(COURSE.term)}. 평가할 프로젝트를 고르세요.</p>
@@ -187,7 +264,6 @@ function vHub(){
     <div class="roles">
       <button type="button" class="role" data-act="role" data-role="peer"><strong>상호평가</strong><span>다른 학생의 게임을 플레이하고 5개 문항으로 평가합니다.</span></button>
       <button type="button" class="role" data-act="role" data-role="self"><strong>자기평가</strong><span>내 프로젝트를 점수와 성찰 글로 돌아봅니다.</span></button>
-      <button type="button" class="role admin" data-act="role" data-role="admin"><strong>교수 전용</strong><span>배포 주소 입력, 교수 평가, 결과 확인과 다운로드</span></button>
     </div>
     <p class="weights">최종 점수는 교수 평가 ${w.prof*100}%, 상호평가 ${w.peer*100}%, 자기평가 ${w.self*100}%로 반영됩니다.</p>
   </section>`;
@@ -335,15 +411,24 @@ function vSelfForm(){
     <h3 class="sub" style="margin-top:26px">A. 척도 평가</h3>
     ${R.selfScale.map((q, i) => ratingGroup(i, q, S.form.scores[i])).join('')}
     <div class="total">합계 <b id="sum">${formSum()}</b> / 25</div>
-    <h3 class="sub">B. 서술형 성찰 <small>(모든 문항 필수)</small></h3>
-    ${R.selfText.map((q, i) => `<label class="ta"><span>${i + 1}. ${esc(q)}</span><textarea data-t="${i}" rows="4" maxlength="2000">${esc(S.form.texts[i])}</textarea></label>`).join('')}
+    ${(R.selfSections || [{ title: 'B. 서술형 성찰', items: R.selfText.map((_, i) => i) }]).map(sec => `
+      <h3 class="sub">${esc(sec.title)} <small>(모든 문항 필수)</small></h3>
+      ${sec.note ? `<p class="muted" style="margin:0 0 4px">${esc(sec.note)}</p>` : ''}
+      ${sec.items.map(i => selfTextBox(R, i)).join('')}`).join('')}
     <button type="button" class="btn primary block" data-act="submit-self">자기평가 제출</button>
   </section>`;
 }
 
+function selfTextBox(R, i){
+  const hint = (R.selfTextHint || [])[i], min = (R.selfTextMin || [])[i] || 10, rows = (R.selfTextRows || [])[i] || 4;
+  return `<label class="ta"><span>${i + 1}. ${esc(R.selfText[i])}</span>
+    ${hint ? `<small class="tahint">${esc(hint)}</small>` : ''}
+    <textarea data-t="${i}" rows="${rows}" maxlength="2000" placeholder="${min}자 이상 작성">${esc(S.form.texts[i])}</textarea></label>`;
+}
+
 /* ---------- 화면: 교수 로그인 ---------- */
 function vLogin(){
-  return topbar('교수 전용', 'hub') + `<section class="page">
+  return topbar('교수 로그인', 'home') + `<section class="page">
     <div class="login"><h2>교수 로그인</h2><p class="muted">평가 결과는 교수만 볼 수 있습니다.</p>
       <label for="pw">비밀번호</label><input id="pw" type="password" autocomplete="new-password" value="">
       <button type="button" class="btn primary" data-act="login">로그인</button></div>
@@ -351,8 +436,9 @@ function vLogin(){
 }
 
 /* ---------- 집계 ---------- */
-function compute(){
-  const R = proj().rubric, D = S.admin, W = R.weights, EX = D.exclusions || {};
+// final: 100점 만점 점수, conv: 환산 점수(scale 만점), total: 환산 점수 + 가산점
+function compute(R = proj().rubric, D = S.admin){
+  const W = R.weights, EX = D.exclusions || {};
   return D.students.map(s => {
     const pr = D.prof.find(x => x.name === s.name);
     const peers = D.peer.filter(x => x.target === s.name && EX[x.evaluator] !== '결석');
@@ -365,28 +451,84 @@ function compute(){
     const cS = (selfT || 0) / R.selfMax * 100 * W.self;
     const missing = [profT == null && '교수', peerAvg == null && '상호', selfT == null && '자기'].filter(Boolean);
     const ex = EX[s.name] || '';
-    return { name: s.name, sid: s.sid || '', url: s.url, ex, pr, peers, sf, profT, peerAvg, peerN: peers.length, selfT, cP, cQ, cS, final: ex ? null : cP + cQ + cS, missing };
+    const b = (D.bonus || {})[s.name] || {};
+    const bonus = R.bonus && b.applied && b.listed ? R.bonus.points : 0;
+    return { name: s.name, sid: s.sid || '', url: s.url, ex, pr, peers, sf, profT, peerAvg, peerN: peers.length, selfT, cP, cQ, cS,
+      b, bonus, base: cP + cQ + cS, final: ex ? null : cP + cQ + cS,
+      conv: ex ? null : (cP + cQ + cS) * R.scale / 100, total: ex ? null : (cP + cQ + cS) * R.scale / 100 + bonus, missing };
   });
 }
 
 /* ---------- 화면: 교수 ---------- */
+const ADMIN_PROJECTS = () => PROJECTS.filter(p => p.rubric);
+function projSelector(){
+  return `<nav class="projsel" aria-label="프로젝트 선택">
+    <button type="button" class="psbtn ${!S.project ? 'on' : ''}" data-act="admin-proj" data-id="">종합</button>
+    ${ADMIN_PROJECTS().map(p => `<button type="button" class="psbtn ${S.project === p.id ? 'on' : ''}" data-act="admin-proj" data-id="${p.id}">
+      <b>${p.roman}</b> ${esc(p.title)} <small>${p.rubric.scale}점${p.rubric.bonus ? ' +' + p.rubric.bonus.points : ''}</small></button>`).join('')}
+  </nav>`;
+}
+function adminTopbar(){
+  return topbar('교수 전용', 'home', `<button type="button" class="btn sm" data-act="refresh">새로고침</button><button type="button" class="btn primary sm" data-act="download">엑셀 다운로드</button><button type="button" class="btn sm" data-act="logout">로그아웃</button>`);
+}
+async function loadSummary(){
+  const out = {};
+  for (const p of ADMIN_PROJECTS()){
+    const d = await api('adminData', { password: S.pw, project: p.id });
+    out[p.id] = d.data;
+  }
+  S.sum = out;
+}
+function summaryRows(){
+  const ps = ADMIN_PROJECTS(), first = S.sum[ps[0].id];
+  const per = {};
+  ps.forEach(p => { per[p.id] = {}; compute(p.rubric, S.sum[p.id]).forEach(r => per[p.id][r.name] = r); });
+  return first.students.map(s => {
+    const cells = ps.map(p => per[p.id][s.name]);
+    const total = cells.reduce((a, r) => a + (r && r.total != null ? r.total : 0), 0);
+    // 합계 = 프로젝트별 반올림 점수(가산점 포함)의 합
+    const totalR = cells.reduce((a, r) => a + (r && r.conv != null ? rnd(r.conv) + (r.bonus || 0) : 0), 0);
+    return { name: s.name, sid: s.sid || '', cells, total, totalR };
+  });
+}
+function vSummary(){
+  const ps = ADMIN_PROJECTS(), rows = summaryRows();
+  const maxBase = ps.reduce((a, p) => a + p.rubric.scale, 0), maxBonus = ps.reduce((a, p) => a + (p.rubric.bonus ? p.rubric.bonus.points : 0), 0);
+  const sorted = S.sort === 'final' ? rows.slice().sort((a, b) => b.totalR - a.totalR || b.total - a.total) : rows;
+  const cell = (p, r) => !r ? '<span class="dash">-</span>'
+    : r.ex ? `<span class="chip ex">${esc(r.ex)}</span>`
+    : `${fmtC(r.conv)}${r.bonus ? ` <span class="chip ok">+${r.bonus}</span>` : ''}${r.missing.length ? ` <span class="chip warn" title="누락: ${esc(r.missing.join(', '))}">누락</span>` : ''}`;
+  return `<div class="tools"><p class="muted" style="margin:0">프로젝트별 최종 점수(100점 만점)를 ${ps.map(p => `${p.roman} ${p.rubric.scale}점`).join(', ')} 만점으로 환산한 값입니다. 가산점은 환산 후 더합니다. 프로젝트를 누르면 세부 항목을 볼 수 있습니다.</p>
+      <select data-act-change="sort" aria-label="정렬"><option value="name" ${S.sort === 'name' ? 'selected' : ''}>명단순</option><option value="final" ${S.sort === 'final' ? 'selected' : ''}>점수순</option></select></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>이름</th>${ps.map(p => `<th><button type="button" class="link" data-act="admin-proj" data-id="${p.id}">프로젝트 ${p.roman}</button><br>(${p.rubric.scale}${p.rubric.bonus ? '+' + p.rubric.bonus.points : ''})</th>`).join('')}<th>합계<br>(${maxBase}${maxBonus ? '+' + maxBonus : ''})</th></tr></thead>
+      <tbody>${sorted.map(r => `<tr><td><strong>${esc(r.name)}</strong></td>${r.cells.map((c, i) => `<td>${cell(ps[i], c)}</td>`).join('')}<td class="final">${r.totalR}<span class="raw">(${r1(r.total)})</span></td></tr>`).join('')}</tbody>
+    </table></div>
+    <p class="muted" style="font-size:.88rem;margin-top:10px">평가 제외(결석·미제출)된 프로젝트는 0점으로 합산합니다. '누락'은 교수·상호·자기평가 중 빠진 것이 있다는 뜻이며, 빠진 평가는 0점으로 계산됩니다.</p>`;
+}
+
 function vAdmin(){
-  const tabs = [['result','결과'],['prof','교수 평가'],['exclude','평가 제외'],['urls','배포 주소'],['status','제출 현황'],['settings','공개 설정']];
-  const body = { result: vResult, prof: vProf, exclude: vExclude, urls: vUrls, status: vStatus, settings: vSettings }[S.tab]();
-  return topbar('교수 전용', 'hub', `<button type="button" class="btn sm" data-act="refresh">새로고침</button><button type="button" class="btn primary sm" data-act="download">엑셀 다운로드</button><button type="button" class="btn sm" data-act="logout">로그아웃</button>`)
+  if (!S.project) return adminTopbar() + `<section class="page wide">${projSelector()}${vSummary()}</section>`;
+  const tabs = [['result','결과'],['prof','교수 평가'],['exclude','평가 제외']]
+    .concat(proj().rubric.bonus ? [['bonus','스토어 가산점']] : [])
+    .concat([['urls','배포 주소'],['status','제출 현황'],['settings','공개 설정']]);
+  const body = { result: vResult, prof: vProf, exclude: vExclude, bonus: vBonus, urls: vUrls, status: vStatus, settings: vSettings }[S.tab]();
+  return adminTopbar()
     + `<section class="page wide">
+      ${projSelector()}
       <nav class="tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" class="tab" role="tab" aria-selected="${S.tab === k}" data-act="tab" data-tab="${k}">${l}</button>`).join('')}</nav>
       ${body}
     </section>` + (S.detail ? vDetail() : '');
 }
 
 function vResult(){
-  const rows = compute(), D = S.admin, EX = D.exclusions || {};
+  const rows = compute(), D = S.admin, EX = D.exclusions || {}, RB = proj().rubric.bonus;
   const inc = rows.filter(r => !r.ex), n = inc.length, incSet = new Set(inc.map(r => r.name));
   const evaluators = rows.filter(r => r.ex !== '결석');
   const peerExpected = evaluators.reduce((a, r) => a + inc.filter(t => t.name !== r.name).length, 0);
   const peerGot = D.peer.filter(p => incSet.has(p.target) && EX[p.evaluator] !== '결석').length;
-  const sorted = S.sort === 'final' ? rows.slice().sort((a, b) => (b.final ?? -1) - (a.final ?? -1)) : rows;
+  const sorted = S.sort === 'final' ? rows.slice().sort((a, b) => (b.total ?? -1) - (a.total ?? -1)) : rows;
+  const SC = proj().rubric.scale;
   const exN = rows.length - n;
   return `<div class="stats">
       <div class="stat"><b>${D.prof.filter(p => incSet.has(p.name)).length} / ${n}</b><span>교수 평가 입력</span></div>
@@ -395,15 +537,15 @@ function vResult(){
       ${exN ? `<div class="stat"><b>${exN}명</b><span>평가 제외 (결석·미제출)</span></div>` : ''}
     </div>
     <div class="tools"><p class="muted" style="margin:0">학생 이름을 누르면 문항별 점수와 서술형 응답을 볼 수 있습니다.</p>
-      <select data-act-change="sort" aria-label="정렬"><option value="name" ${S.sort === 'name' ? 'selected' : ''}>명단순</option><option value="final" ${S.sort === 'final' ? 'selected' : ''}>최종 점수순</option></select></div>
+      <select data-act-change="sort" aria-label="정렬"><option value="name" ${S.sort === 'name' ? 'selected' : ''}>명단순</option><option value="final" ${S.sort === 'final' ? 'selected' : ''}>점수순</option></select></div>
     <div class="tablewrap"><table>
-      <thead><tr><th>이름</th><th>교수 평가<br>(100)</th><th>상호평가 평균<br>(25)</th><th>평가 인원</th><th>자기평가<br>(25)</th><th>교수 반영<br>(70)</th><th>상호 반영<br>(20)</th><th>자기 반영<br>(10)</th><th>최종<br>(100)</th><th>누락</th></tr></thead>
+      <thead><tr><th>이름</th><th>교수 평가<br>(100)</th><th>상호평가 평균<br>(25)</th><th>평가 인원</th><th>자기평가<br>(25)</th><th>교수 반영<br>(70)</th><th>상호 반영<br>(20)</th><th>자기 반영<br>(10)</th><th>최종<br>(100)</th><th>환산<br>(${SC})</th>${RB ? `<th>가산점<br>(${RB.points})</th><th>반영 점수<br>(${SC}+${RB.points})</th>` : ''}<th>누락</th></tr></thead>
       <tbody>${sorted.map(r => r.ex ? `<tr class="click excluded" data-act="detail" data-name="${esc(r.name)}">
-        <td><strong>${esc(r.name)}</strong></td><td colspan="8" class="left"><span class="dash">평가 제외</span></td>
+        <td><strong>${esc(r.name)}</strong></td><td colspan="${RB ? 11 : 9}" class="left"><span class="dash">평가 제외</span></td>
         <td><span class="chip ex">${esc(r.ex)}</span></td></tr>`
       : `<tr class="click" data-act="detail" data-name="${esc(r.name)}">
         <td><strong>${esc(r.name)}</strong></td><td>${fmt(r.profT)}</td><td>${fmt(r.peerAvg)}</td><td>${r.peerN}명</td><td>${fmt(r.selfT)}</td>
-        <td>${fmt(r.cP)}</td><td>${fmt(r.cQ)}</td><td>${fmt(r.cS)}</td><td class="final">${fmt(r.final)}</td>
+        <td>${fmt(r.cP)}</td><td>${fmt(r.cQ)}</td><td>${fmt(r.cS)}</td><td>${fmt(r.final)}</td><td class="final">${fmtC(r.conv)}</td>${RB ? `<td>${r.bonus ? `<span class="chip ok">+${r.bonus}</span>` : (r.b.applied ? '<span class="chip warn">확인 대기</span>' : '<span class="dash">-</span>')}</td><td class="final">${fmtC(r.total)}</td>` : ''}
         <td>${r.missing.length ? `<span class="chip warn">${r.missing.join(', ')}</span>` : '<span class="chip ok">완료</span>'}</td></tr>`).join('')}</tbody>
     </table></div>`;
 }
@@ -416,8 +558,9 @@ function vDetail(){
   return `<div class="overlay" data-act="close-detail"><aside class="drawer" role="dialog" aria-label="${esc(r.name)} 상세" data-stop>
     <header><h2>${esc(r.name)}</h2><button type="button" class="btn sm" data-act="close-detail">닫기</button></header>
     ${r.ex ? `<p class="note" style="margin:0 0 14px">이번 프로젝트 평가에서 제외된 학생입니다 (${esc(r.ex)}). 최종 점수를 계산하지 않습니다.</p>` : ''}
-    <section><h4>최종 ${fmt(r.final)}점</h4><div class="kv">
-      <span>교수 평가 × 70%</span><span>${fmt(r.cP)}</span><span>상호평가 × 20%</span><span>${fmt(r.cQ)}</span><span>자기평가 × 10%</span><span>${fmt(r.cS)}</span></div>
+    <section><h4>최종 ${fmt(r.final)}점 / 100 · 환산 ${txtC(r.conv)}점 / ${R.scale}${R.bonus && r.bonus ? ` · 가산점 +${r.bonus} → 반영 ${txtC(r.total)}점` : ''}</h4><div class="kv">
+      <span>교수 평가 × 70%</span><span>${fmt(r.cP)}</span><span>상호평가 × 20%</span><span>${fmt(r.cQ)}</span><span>자기평가 × 10%</span><span>${fmt(r.cS)}</span>
+      ${R.bonus ? `<span>${esc(R.bonus.label)}${r.b.store ? ` (${esc(r.b.store)})` : ''}</span><span>${r.bonus ? '+' + r.bonus : r.b.applied ? '등록 확인 대기' : '-'}</span>` : ''}</div>
       <p style="margin:10px 0 0">${playLink(r.url, '게임 열기')}</p></section>
     <section><h4>교수 평가 ${r.pr ? `(${fmt(r.profT)} / 100)` : ''}</h4>${r.pr ? `<div class="kv">${R.prof.map((p, i) => `<span>${esc(p.label)}</span><span>${fmt(r.pr.scores[i])} / ${p.max}</span>`).join('')}</div>${r.pr.comment ? `<p class="cmt">${esc(r.pr.comment)}</p>` : ''}` : '<p class="muted">아직 입력하지 않았습니다.</p>'}</section>
     <section><h4>상호평가 문항별 평균 (${r.peerN}명)</h4><div class="kv">${R.peer.map((q, i) => `<span>${i + 1}. ${esc(q)}</span><span>${fmt(peerItemAvg[i])}</span>`).join('')}</div></section>
@@ -519,6 +662,37 @@ function vExclude(){
     </div>`;
 }
 
+/* ---------- 교수: 스토어 가산점 ---------- */
+const STORES = ['구글 플레이스토어', '애플 앱스토어'];
+function vBonus(){
+  const R = proj().rubric, RB = R.bonus, D = S.admin;
+  if (!S.bonusDraft) S.bonusDraft = JSON.parse(JSON.stringify(D.bonus || {}));
+  const get = n => S.bonusDraft[n] || { store: '', applied: false, listed: false };
+  const changed = JSON.stringify(D.students.map(s => get(s.name)).map(b => [b.store || '', !!b.applied, !!b.listed]))
+    !== JSON.stringify(D.students.map(s => (D.bonus || {})[s.name] || {}).map(b => [b.store || '', !!b.applied, !!b.listed]));
+  const given = D.students.filter(s => { const b = get(s.name); return b.applied && b.listed; }).length;
+  return `<div class="exhead">
+      <p class="muted" style="margin:0">게임을 스토어에 배포한 학생에게 <b>${RB.points}점</b>을 더합니다. 아래 두 가지를 <b>모두</b> 확인해야 가산점이 들어갑니다.</p>
+      <ul class="exrules">
+        <li><b>신청 증빙 확인</b>: ${esc(RB.appliedBy)}까지 스토어 등록 신청 문서(화면 캡처 등)를 제시함</li>
+        <li><b>등록 확인</b>: ${esc(RB.listedBy)} 스토어에 실제로 공개된 것을 교수가 확인함</li>
+      </ul>
+    </div>
+    <div class="pform">
+      <p class="excount">가산점 부여 <b>${given}명</b></p>
+      <div class="bnhead"><span>이름</span><span>스토어</span><span>신청 증빙 확인</span><span>등록 확인</span><span>가산점</span></div>
+      ${D.students.map(s => { const b = get(s.name), on = b.applied && b.listed, ex = (D.exclusions || {})[s.name]; return `<div class="bnrow ${on ? 'is-on' : ''}">
+        <strong>${esc(s.name)}${ex ? ` <span class="chip ex">${esc(ex)}</span>` : ''}</strong>
+        <select data-bn-store="${esc(s.name)}" aria-label="${esc(s.name)} 스토어"><option value="">선택 안 함</option>${STORES.map(st => `<option ${b.store === st ? 'selected' : ''}>${st}</option>`).join('')}</select>
+        <label class="bncheck"><input type="checkbox" data-bn="${esc(s.name)}" data-k="applied" ${b.applied ? 'checked' : ''}><span>신청 증빙</span></label>
+        <label class="bncheck"><input type="checkbox" data-bn="${esc(s.name)}" data-k="listed" ${b.listed ? 'checked' : ''}><span>등록 확인</span></label>
+        <span class="bnpts">${on ? `<span class="chip ok">+${RB.points}</span>` : b.applied ? '<span class="chip warn">확인 대기</span>' : '<span class="dash">-</span>'}</span>
+      </div>`; }).join('')}
+      <div class="pactions">${changed ? '<span class="muted" style="align-self:center">저장하지 않은 변경 사항이 있습니다</span><button type="button" class="btn" data-act="bn-reset">되돌리기</button>' : ''}
+        <button type="button" class="btn primary" data-act="bn-save" ${changed ? '' : 'disabled'}>저장</button></div>
+    </div>`;
+}
+
 /* ---------- 교수: 공개 설정 ---------- */
 function vSettings(){
   const st = S.admin.settings || { gate: '', feedbackOpen: false };
@@ -585,6 +759,36 @@ function vStatus(){
 }
 
 /* ---------- 엑셀 다운로드 ---------- */
+function downloadSummary(){
+  if (typeof XLSX === 'undefined') return toast('엑셀 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하세요.', 'err');
+  const ps = ADMIN_PROJECTS(), rows = summaryRows();
+  const head = ['학번', '이름'];
+  ps.forEach(p => {
+    head.push(`프로젝트 ${p.roman} 최종(100)`, `프로젝트 ${p.roman} 환산(${p.rubric.scale})`, `프로젝트 ${p.roman} 환산 원점수`);
+    if (p.rubric.bonus) head.push(`프로젝트 ${p.roman} 가산점(${p.rubric.bonus.points})`);
+    head.push(`프로젝트 ${p.roman} 비고`);
+  });
+  const maxBase = ps.reduce((a, p) => a + p.rubric.scale, 0), maxBonus = ps.reduce((a, p) => a + (p.rubric.bonus ? p.rubric.bonus.points : 0), 0);
+  head.push(`합계(${maxBase}${maxBonus ? '+' + maxBonus : ''})`, '합계 원점수');
+  const data = rows.map(r => {
+    const line = [r.sid, r.name];
+    r.cells.forEach((c, i) => {
+      const p = ps[i];
+      if (!c || c.ex){ line.push('', '', ''); if (p.rubric.bonus) line.push(''); line.push(c && c.ex ? '평가 제외(' + c.ex + ')' : ''); return; }
+      line.push(r2(c.final), rnd(c.conv), r1(c.conv));
+      if (p.rubric.bonus) line.push(c.bonus || 0);
+      line.push(c.missing.length ? '누락: ' + c.missing.join(', ') : '');
+    });
+    line.push(r.totalR, r1(r.total));
+    return line;
+  });
+  const ws = XLSX.utils.aoa_to_sheet([head].concat(data));
+  ws['!cols'] = head.map((h, i) => ({ wch: i < 2 ? 14 : Math.max(12, h.length + 4) }));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, '종합');
+  const d = new Date(), ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  XLSX.writeFile(wb, `몰입형XR_종합성적_${ymd}.xlsx`);
+}
+
 function downloadXlsx(){
   if (typeof XLSX === 'undefined') return toast('엑셀 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하세요.', 'err');
   const R = proj().rubric, D = S.admin, rows = compute();
@@ -592,11 +796,15 @@ function downloadXlsx(){
   const add = (aoa, name, widths) => { const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = widths.map(w => ({ wch: w })); XLSX.utils.book_append_sheet(wb, ws, name); };
   const nz = x => x == null ? '' : r2(x);
 
-  add([['학번','이름','평가 제외','교수 평가(100)','상호평가 평균(25)','상호평가 인원','자기평가(25)','교수 반영(70%)','상호 반영(20%)','자기 반영(10%)','최종 점수(100)','누락','배포 주소']]
+  const RB = R.bonus;
+  const SC = R.scale;
+  const bHead = RB ? ['스토어', '신청 증빙 확인', '등록 확인', `가산점(${RB.points})`, `반영 점수(${SC}+${RB.points})`, '반영 원점수'] : [];
+  const bCols = r => RB ? [r.b.store || '', r.b.applied ? 'O' : '', r.b.listed ? 'O' : '', r.bonus || 0, r.ex ? '' : rnd(r.total), r.ex ? '' : r1(r.total)] : [];
+  add([['학번','이름','평가 제외','교수 평가(100)','상호평가 평균(25)','상호평가 인원','자기평가(25)','교수 반영(70%)','상호 반영(20%)','자기 반영(10%)','최종 점수(100)',`환산 점수(${SC})`,'환산 원점수'].concat(bHead, ['누락','배포 주소'])]
     .concat(rows.map(r => r.ex
-      ? [r.sid, r.name, r.ex, '', '', '', '', '', '', '', '', '', r.url]
-      : [r.sid, r.name, '', nz(r.profT), nz(r.peerAvg), r.peerN, nz(r.selfT), r2(r.cP), r2(r.cQ), r2(r.cS), r2(r.final), r.missing.join(', '), r.url])),
-    '최종결과', [12,22,10,14,16,12,13,14,14,14,14,14,40]);
+      ? [r.sid, r.name, r.ex, '', '', '', '', '', '', '', '', '', ''].concat(bCols(r), ['', r.url])
+      : [r.sid, r.name, '', nz(r.profT), nz(r.peerAvg), r.peerN, nz(r.selfT), r2(r.cP), r2(r.cQ), r2(r.cS), r2(r.final), rnd(r.conv), r1(r.conv)].concat(bCols(r), [r.missing.join(', '), r.url]))),
+    '최종결과', [12,22,10,14,16,12,13,14,14,14,14,14,12].concat(RB ? [18,14,10,10,16,12] : [], [14,40]));
 
   add([['이름'].concat(R.prof.map(p => `${p.label}(${p.max})`), ['합계(100)','코멘트','수정일시'])]
     .concat(D.students.map(s => { const p = D.prof.find(x => x.name === s.name); return p ? [s.name].concat(p.scores, [p.total, p.comment, p.time]) : [s.name]; })),
@@ -676,17 +884,17 @@ async function doStudentLogin(){
 async function doLogin(){
   const pw = document.getElementById('pw').value;
   if (!pw) return toast('비밀번호를 입력하세요.', 'err');
-  S.pw = pw;
-  const ok = await withBusy(loadAdmin);
-  if (ok){ store.set('xr_pw', pw); go('admin', { tab: 'result', pform: null, urlDraft: null, detail: null, exDraft: null }); }
-  else { S.pw = null; store.set('xr_pw', null); }
+  S.pw = pw; S.project = null; S.gate = null;
+  const ok = await withBusy(async () => { await api('login', { password: pw }); await loadSummary(); });
+  if (ok) go('admin', { tab: 'result', pform: null, urlDraft: null, detail: null, exDraft: null, bonusDraft: null });
+  else { S.pw = null; const el = document.getElementById('pw'); if (el){ el.value = ''; el.focus(); } }
 }
 
 const actions = {
   async project(el){
     const p = PROJECTS.find(x => x.id === el.dataset.id);
     if (!p.open) return toast(`${p.title} 평가는 아직 열리지 않았습니다.`);
-    const reset = { project: p.id, gate: null, students: [], status: null, admin: null, pform: null, urlDraft: null, detail: null, exDraft: null };
+    const reset = { project: p.id, gate: null, students: [], status: null, admin: null, pform: null, urlDraft: null, detail: null, exDraft: null, bonusDraft: null };
     Object.assign(S, reset);
     const saved = store.get('xr_gate_' + p.id);
     if (saved){
@@ -713,7 +921,10 @@ const actions = {
     if (!S.fb.data[id]){ const ok = await withBusy(() => loadFeedback(id)); if (!ok) return; }
     render();
   },
-  back(el){ go(el.dataset.to, { detail: null }); },
+  back(el){
+    if (S.view === 'admin') return actions.logout();
+    go(el.dataset.to, { detail: null });
+  },
   async role(el){
     const r = el.dataset.role;
     if (r === 'admin'){
@@ -751,8 +962,9 @@ const actions = {
   async 'submit-self'(){
     const miss = S.form.scores.findIndex(x => !x);
     if (miss >= 0) return toast(`A-${miss + 1}번 문항의 점수를 선택하세요.`, 'err');
-    const empty = S.form.texts.findIndex(t => t.trim().length < 10);
-    if (empty >= 0) return toast(`B-${empty + 1}번 문항을 10자 이상 작성하세요.`, 'err');
+    const R = proj().rubric, mins = R.selfTextMin || [];
+    const empty = S.form.texts.findIndex((t, i) => t.trim().length < (mins[i] || 10));
+    if (empty >= 0) return toast(`서술형 ${empty + 1}번 문항을 ${mins[empty] || 10}자 이상 작성하세요.`, 'err');
     const ok = await withBusy(() => api('submitSelf', { name: S.me, sid: S.sid, scores: S.form.scores, texts: S.form.texts }));
     if (!ok) return;
     S.status.selfDone = true;
@@ -760,10 +972,17 @@ const actions = {
     go('hub');
   },
   login(){ doLogin(); },
-  logout(){ S.pw = null; S.admin = null; store.set('xr_pw', null); go('hub'); },
-  tab(el){ S.tab = el.dataset.tab; S.detail = null; S.exDraft = null; render(); },
-  async refresh(){ const ok = await withBusy(loadAdmin); if (ok){ S.urlDraft = null; S.exDraft = null; if (S.pform) selectProf(S.pform.name); render(); toast('최신 데이터를 불러왔습니다.'); } },
-  download(){ downloadXlsx(); },
+  logout(){ S.pw = null; S.admin = null; S.sum = null; S.project = null; go('home'); },
+  'prof-login'(){ S.pw = null; S.admin = null; S.project = null; go('login'); },
+  async 'admin-proj'(el){
+    const id = el.dataset.id || null;
+    Object.assign(S, { project: id, tab: 'result', detail: null, pform: null, urlDraft: null, exDraft: null, bonusDraft: null });
+    const ok = await withBusy(id ? loadAdmin : loadSummary);
+    if (ok) render();
+  },
+  tab(el){ S.tab = el.dataset.tab; S.detail = null; S.exDraft = null; S.bonusDraft = null; render(); },
+  async refresh(){ const ok = await withBusy(S.project ? loadAdmin : loadSummary); if (ok){ S.urlDraft = null; S.exDraft = null; S.bonusDraft = null; if (S.pform) selectProf(S.pform.name); render(); toast('최신 데이터를 불러왔습니다.'); } },
+  download(){ S.project ? downloadXlsx() : downloadSummary(); },
   detail(el){ S.detail = el.dataset.name; render(); },
   'close-detail'(el, ev){ if (ev.target.closest('[data-stop]') && !ev.target.closest('.btn')) return; S.detail = null; render(); },
   'prof-sel'(el){ selectProf(el.dataset.name); render(); },
@@ -790,6 +1009,13 @@ const actions = {
     render();
   },
   'ex-reset'(){ S.exDraft = null; render(); },
+  'bn-reset'(){ S.bonusDraft = null; render(); },
+  async 'bn-save'(){
+    const list = JSON.parse(JSON.stringify(S.bonusDraft || {}));
+    const ok = await withBusy(async () => { await api('saveBonus', { password: S.pw, list }); await loadAdmin(); });
+    if (!ok) return;
+    S.bonusDraft = null; render(); toast('스토어 가산점을 저장했습니다.');
+  },
   async 'ex-save'(){
     const list = Object.assign({}, S.exDraft);
     const ok = await withBusy(async () => { await api('saveExclusions', { password: S.pw, list }); await loadAdmin(); });
@@ -838,6 +1064,13 @@ document.addEventListener('input', ev => {
   else if (t.dataset.url != null && S.urlDraft){ S.urlDraft[t.dataset.url] = t.value; }
 });
 document.addEventListener('change', ev => {
+  const t = ev.target;
+  if ((t.dataset.bn != null || t.dataset.bnStore != null) && S.bonusDraft){
+    const n = t.dataset.bn || t.dataset.bnStore;
+    const b = S.bonusDraft[n] || (S.bonusDraft[n] = { store: '', applied: false, listed: false });
+    if (t.dataset.bnStore != null) b.store = t.value; else b[t.dataset.k] = t.checked;
+    return render();
+  }
   if (ev.target.dataset.actChange === 'sort'){ S.sort = ev.target.value; render(); }
 });
 document.addEventListener('keydown', ev => {
