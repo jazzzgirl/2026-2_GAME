@@ -37,7 +37,7 @@ const PROJECTS = [
         '다음 프로젝트(프로젝트 II)에서 다르게 시도해보고 싶은 것은?'
       ],
       profMax: 100, peerMax: 25, selfMax: 25,
-      weights: { prof: 0.7, peer: 0.2, self: 0.1 },
+      weights: { prof: 0.6, peer: 0.3, self: 0.1 },
       scale: 25   // 학기 성적 반영 점수(환산 만점)
   }},
   { id: 'p2', roman: 'II', title: '게임 프로젝트 II', open: true, rubric: {
@@ -91,7 +91,7 @@ const PROJECTS = [
         '다음 프로젝트(프로젝트 III)에서 다르게 시도해 보고 싶은 것은?'
       ],
       profMax: 100, peerMax: 25, selfMax: 25,
-      weights: { prof: 0.7, peer: 0.2, self: 0.1 },
+      weights: { prof: 0.6, peer: 0.3, self: 0.1 },
       scale: 25
   }},
   { id: 'p3', roman: 'III', title: '게임 프로젝트 III', open: true, rubric: {
@@ -158,7 +158,7 @@ const PROJECTS = [
       // 스토어 배포 가산점: 신청 증빙 확인 + 등록 확인이 모두 되어야 부여
       bonus: { points: 5, label: '스토어 배포 가산점', appliedBy: '12월 2일 발표 전', listedBy: '12월 28일 이전' },
       profMax: 100, peerMax: 25, selfMax: 25,
-      weights: { prof: 0.6, peer: 0.3, self: 0.1 },   // 프로젝트 III: 교수 60%, 상호 30%, 자기 10%
+      weights: { prof: 0.6, peer: 0.3, self: 0.1 },   // 교수 60%, 상호 30%, 자기 10%
       scale: 30
   }}
 ];
@@ -272,7 +272,7 @@ function vGradeGuide(){
     </table></div>
     <ul class="gnotes">
       <li>각 프로젝트는 교수 평가, 상호평가, 자기평가를 합한 100점 만점 점수를 프로젝트 배점(${p1.scale}점, ${p2.scale}점, ${p3.scale}점)으로 환산합니다.</li>
-      <li>반영 비율: 프로젝트 I·II는 ${w(p1)}, 프로젝트 III는 ${w(p3)}입니다.</li>
+      <li>반영 비율: ${[p1, p2, p3].every(r => w(r) === w(p1)) ? `모든 프로젝트 ${w(p1)}` : `프로젝트 I ${w(p1)}, 프로젝트 II ${w(p2)}, 프로젝트 III ${w(p3)}`}입니다.</li>
       ${p3.bonus ? `<li>스토어 가산점은 ${esc(p3.bonus.appliedBy)}까지 등록 신청 증빙을 제출하고 ${esc(p3.bonus.listedBy)} 스토어 등록이 확인되면 받을 수 있습니다.</li>` : ''}
     </ul>
   </section>`;
