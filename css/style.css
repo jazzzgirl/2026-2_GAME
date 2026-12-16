@@ -1609,3 +1609,16 @@ th .link {
     font-size: 0.7rem;
   }
 }
+
+/* ---------- 교수: 종합(성적 항목) 표 ---------- */
+.sumtable .gstart {
+  border-left: 2px solid var(--line);
+}
+.sumtable td,
+.sumtable th {
+  text-align: center;
+}
+.sumtable th:first-child,
+.sumtable td:first-child {
+  text-align: left;
+}

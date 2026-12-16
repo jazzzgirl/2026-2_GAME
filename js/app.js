@@ -265,7 +265,7 @@ function vGradeGuide(){
       <thead><tr><th>수업 계획서 평가 항목</th><th>배점</th><th style="text-align:left">반영 방법</th></tr></thead>
       <tbody>
         <tr><td>출석</td><td>20</td><td class="left">출석 기록으로 반영</td></tr>
-        <tr><td>중간고사 + 작품 + 발표</td><td>30 + 10 + 10 = 50</td><td class="left"><b>프로젝트 I ${p1.scale}점 + 프로젝트 II ${p2.scale}점</b></td></tr>
+        <tr><td>중간고사 + 작품 + 발표</td><td>30 + 10 + 10 = 50</td><td class="left"><b>프로젝트 I ${p1.scale}점 + 프로젝트 II ${p2.scale}점</b><br><span class="muted">두 프로젝트 합계에서 작품 ${GRADE.work}점, 발표 ${GRADE.talk}점, 나머지를 중간고사로 반영</span></td></tr>
         <tr><td>기말고사</td><td>30</td><td class="left"><b>프로젝트 III ${p3.scale}점</b>${p3.bonus ? ` (스토어 배포 시 가산점 +${p3.bonus.points}점)` : ''}</td></tr>
         <tr class="gsum"><td>합계</td><td>100</td><td class="left"></td></tr>
       </tbody>
@@ -516,6 +516,21 @@ function compute(R = proj().rubric, D = S.admin){
 
 /* ---------- 화면: 교수 ---------- */
 const ADMIN_PROJECTS = () => PROJECTS.filter(p => p.rubric);
+// 수업 계획서 성적 항목 (출석 제외 80점)
+//  프로젝트 I + II (50점) → 작품 10, 발표 10, 나머지는 중간고사(최대 30)
+//  프로젝트 III (30점)    → 기말고사 30 (+ 스토어 가산점)
+const GRADE = { work: 10, talk: 10, mid: 30, final: 30 };
+function gradeSplit(cells){
+  const [c1, c2, c3] = cells;
+  const pts = c => (c && c.conv != null ? rnd(c.conv) : 0);
+  const midSum = pts(c1) + pts(c2);                 // 프로젝트 I + II (반올림 점수의 합, 최대 50)
+  const work = Math.min(GRADE.work, midSum);
+  const talk = Math.min(GRADE.talk, midSum - work);
+  const mid = midSum - work - talk;
+  const fin = pts(c3);
+  const bonus = (c3 && c3.bonus) || 0;
+  return { midSum, mid, work, talk, fin, bonus, total: mid + work + talk + fin + bonus };
+}
 function projSelector(){
   return `<nav class="projsel" aria-label="프로젝트 선택">
     <button type="button" class="psbtn ${!S.project ? 'on' : ''}" data-act="admin-proj" data-id="">종합</button>
@@ -542,24 +557,39 @@ function summaryRows(){
     const cells = ps.map(p => per[p.id][s.name]);
     const total = cells.reduce((a, r) => a + (r && r.total != null ? r.total : 0), 0);
     // 합계 = 프로젝트별 반올림 점수(가산점 포함)의 합
-    const totalR = cells.reduce((a, r) => a + (r && r.conv != null ? rnd(r.conv) + (r.bonus || 0) : 0), 0);
-    return { name: s.name, sid: s.sid || '', cells, total, totalR };
+    const g = gradeSplit(cells);
+    return { name: s.name, sid: s.sid || '', cells, total, totalR: g.total, g };
   });
 }
 function vSummary(){
-  const ps = ADMIN_PROJECTS(), rows = summaryRows();
-  const maxBase = ps.reduce((a, p) => a + p.rubric.scale, 0), maxBonus = ps.reduce((a, p) => a + (p.rubric.bonus ? p.rubric.bonus.points : 0), 0);
+  const ps = ADMIN_PROJECTS(), rows = summaryRows(), p3 = ps[2];
+  const bonusMax = p3 && p3.rubric.bonus ? p3.rubric.bonus.points : 0;
   const sorted = S.sort === 'final' ? rows.slice().sort((a, b) => b.totalR - a.totalR || b.total - a.total) : rows;
-  const cell = (p, r) => !r ? '<span class="dash">-</span>'
+  const cell = r => !r ? '<span class="dash">-</span>'
     : r.ex ? `<span class="chip ex">${esc(r.ex)}</span>`
-    : `${fmtC(r.conv)}${r.bonus ? ` <span class="chip ok">+${r.bonus}</span>` : ''}${r.missing.length ? ` <span class="chip warn" title="누락: ${esc(r.missing.join(', '))}">누락</span>` : ''}`;
-  return `<div class="tools"><p class="muted" style="margin:0">프로젝트별 최종 점수(100점 만점)를 ${ps.map(p => `${p.roman} ${p.rubric.scale}점`).join(', ')} 만점으로 환산한 값입니다. 가산점은 환산 후 더합니다. 프로젝트를 누르면 세부 항목을 볼 수 있습니다.</p>
+    : `${fmtC(r.conv)}${r.missing.length ? ` <span class="chip warn" title="누락: ${esc(r.missing.join(', '))}">누락</span>` : ''}`;
+  const plink = (p, label) => `<button type="button" class="link" data-act="admin-proj" data-id="${p.id}">${label}</button>`;
+  return `<div class="tools"><p class="muted" style="margin:0">수업 계획서 성적 항목(출석 제외 80점)으로 정리한 표입니다. 프로젝트 I·II 환산 점수의 합(50점)에서 <b>작품 ${GRADE.work}점, 발표 ${GRADE.talk}점</b>을 정하고 나머지를 <b>중간고사(${GRADE.mid}점)</b>로, 프로젝트 III(30점)을 <b>기말고사</b>로 반영합니다.</p>
       <select data-act-change="sort" aria-label="정렬"><option value="name" ${S.sort === 'name' ? 'selected' : ''}>명단순</option><option value="final" ${S.sort === 'final' ? 'selected' : ''}>점수순</option></select></div>
-    <div class="tablewrap"><table>
-      <thead><tr><th>이름</th>${ps.map(p => `<th><button type="button" class="link" data-act="admin-proj" data-id="${p.id}">프로젝트 ${p.roman}</button><br>(${p.rubric.scale}${p.rubric.bonus ? '+' + p.rubric.bonus.points : ''})</th>`).join('')}<th>합계<br>(${maxBase}${maxBonus ? '+' + maxBonus : ''})</th></tr></thead>
-      <tbody>${sorted.map(r => `<tr><td><strong>${esc(r.name)}</strong></td>${r.cells.map((c, i) => `<td>${cell(ps[i], c)}</td>`).join('')}<td class="final">${r.totalR}<span class="raw">(${r1(r.total)})</span></td></tr>`).join('')}</tbody>
+    <div class="tablewrap"><table class="sumtable">
+      <thead><tr><th>이름</th>
+        <th>${plink(ps[0], '프로젝트 I')}<br>(${ps[0].rubric.scale})</th><th>${plink(ps[1], '프로젝트 II')}<br>(${ps[1].rubric.scale})</th>
+        <th class="gstart">중간고사<br>(${GRADE.mid})</th><th>작품<br>(${GRADE.work})</th><th>발표<br>(${GRADE.talk})</th>
+        <th>기말고사<br>${plink(p3, '프로젝트 III')} (${GRADE.final})</th>
+        ${bonusMax ? `<th>가산점<br>(${bonusMax})</th>` : ''}
+        <th>합계<br>(80${bonusMax ? '+' + bonusMax : ''})</th></tr></thead>
+      <tbody>${sorted.map(r => `<tr><td><strong>${esc(r.name)}</strong></td>
+        <td>${cell(r.cells[0])}</td><td>${cell(r.cells[1])}</td>
+        <td class="gstart">${r.g.mid}</td><td>${r.g.work}</td><td>${r.g.talk}</td>
+        <td>${cell(r.cells[2])}</td>
+        ${bonusMax ? `<td>${r.g.bonus ? `<span class="chip ok">+${r.g.bonus}</span>` : '<span class="dash">-</span>'}</td>` : ''}
+        <td class="final">${r.totalR}</td></tr>`).join('')}</tbody>
     </table></div>
-    <p class="muted" style="font-size:.88rem;margin-top:10px">평가 제외(결석·미제출)된 프로젝트는 0점으로 합산합니다. '누락'은 교수·상호·자기평가 중 빠진 것이 있다는 뜻이며, 빠진 평가는 0점으로 계산됩니다.</p>`;
+    <ul class="gnotes">
+      <li>프로젝트 점수는 반올림한 환산 점수를 쓰며, 괄호 안은 원점수입니다. 중간고사 = 프로젝트 I + II − 작품 − 발표.</li>
+      <li>프로젝트 I·II 합이 ${GRADE.work + GRADE.talk}점보다 적으면 작품, 발표 순으로 채우고 중간고사는 0점이 됩니다.</li>
+      <li>평가 제외(결석·미제출)된 프로젝트는 0점으로 계산합니다. '누락'은 교수·상호·자기평가 중 빠진 것이 있다는 뜻이며, 빠진 평가는 0점으로 계산됩니다.</li>
+    </ul>`;
 }
 
 function vAdmin(){
@@ -824,7 +854,9 @@ function downloadSummary(){
     head.push(`프로젝트 ${p.roman} 비고`);
   });
   const maxBase = ps.reduce((a, p) => a + p.rubric.scale, 0), maxBonus = ps.reduce((a, p) => a + (p.rubric.bonus ? p.rubric.bonus.points : 0), 0);
-  head.push(`합계(${maxBase}${maxBonus ? '+' + maxBonus : ''})`, '합계 원점수');
+  head.push(`중간고사(${GRADE.mid})`, `작품(${GRADE.work})`, `발표(${GRADE.talk})`, `기말고사(${GRADE.final})`);
+  if (maxBonus) head.push(`가산점(${maxBonus})`);
+  head.push(`합계(80${maxBonus ? '+' + maxBonus : ''})`);
   const data = rows.map(r => {
     const line = [r.sid, r.name];
     r.cells.forEach((c, i) => {
@@ -834,7 +866,9 @@ function downloadSummary(){
       if (p.rubric.bonus) line.push(c.bonus || 0);
       line.push(c.missing.length ? '누락: ' + c.missing.join(', ') : '');
     });
-    line.push(r.totalR, r1(r.total));
+    line.push(r.g.mid, r.g.work, r.g.talk, r.g.fin);
+    if (maxBonus) line.push(r.g.bonus);
+    line.push(r.totalR);
     return line;
   });
   const ws = XLSX.utils.aoa_to_sheet([head].concat(data));
